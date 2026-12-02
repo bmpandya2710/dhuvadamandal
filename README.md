@@ -73,6 +73,7 @@ First time in? Open **Recipes → Add samples** (or tap your initial on Home) to
 | Want to… | Do this |
 |---|---|
 | Change the mandal code | Run only the last `insert … on conflict` statement in `schema.sql` with the new code. Everyone gets asked for the new code. |
+| Skip the code screen (name only) | Add Vercel env var `MANDAL_CODE` = your mandal code and redeploy. The app fills it in, so anyone with the link can get in. Delete the variable to bring the code screen back. |
 | Remove someone | Change the code and share the new one with everyone else. |
 | Update the app | Edit files, push to GitHub. Vercel redeploys automatically. Installed apps pick it up on next open. |
 | Back up data | Supabase → Table Editor → `dm_recipes` / `dm_lists` → Export CSV. (Free plan has no automatic backups.) |

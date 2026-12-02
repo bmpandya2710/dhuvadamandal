@@ -78,24 +78,26 @@ function safeRender() {
   render();
 }
 document.addEventListener('focusout', () => { if (pendingRender) { pendingRender = false; setTimeout(render, 0); } });
+const AUTO_CODE = ((window.DM_CONFIG || {}).mandalCode || '').trim();
 async function connectLive() { await Store.connect(state.code, note => refresh(note)); await refresh(); }
 function leave(msg = '') { Store.disconnect(); state.code = ''; save(); if (ui.sheet) closeSheet(); showGate(msg); }
 function gateHTML(msg) {
   return `${BLOBS}<div class="im">${dhuvo('', 'wink')}</div>
     <h1 class="display" style="font-size:40px;line-height:48px">Mandal ma <em>aavo!</em></h1>
-    <p class="lead">Enter the code your group shared, and your name so everyone knows who planned what.</p>
-    <div class="field" style="position:relative"><label>Mandal code</label><input class="inp" id="gateCode" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="The code from your group"></div>
+    <p class="lead">${AUTO_CODE ? 'Tell us your name so everyone knows who planned what.' : 'Enter the code your group shared, and your name so everyone knows who planned what.'}</p>
+    ${AUTO_CODE ? '' : `<div class="field" style="position:relative"><label>Mandal code</label><input class="inp" id="gateCode" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="The code from your group"></div>`}
     <div class="field" style="position:relative"><label>Your name</label><input class="inp" id="gateName" value="${esc(state.name)}" placeholder="e.g. Kaushal" autocomplete="given-name"></div>
     <p class="gate-err" id="gateErr">${esc(msg)}</p>
     <button class="btn btn-ember block" id="gateBtn" data-act="enterGate">Enter the mandal ${I.arrow}</button>`;
 }
 function showGate(msg = '') { const g = $('#gate'); g.innerHTML = gateHTML(msg); g.classList.remove('hidden'); requestAnimationFrame(() => g.classList.remove('out')); }
 async function enterGate() {
-  const code = $('#gateCode').value.trim(), name = $('#gateName').value.trim(), err = $('#gateErr'), btn = $('#gateBtn');
-  if (!code || !name) { err.textContent = 'Please fill both: the code and your name.'; return; }
+  const code = AUTO_CODE || $('#gateCode').value.trim(), name = $('#gateName').value.trim(), err = $('#gateErr'), btn = $('#gateBtn');
+  if (!name) { err.textContent = 'Please enter your name.'; return; }
+  if (!code) { err.textContent = 'Please fill both: the code and your name.'; return; }
   btn.disabled = true; btn.textContent = 'Checking…'; err.textContent = '';
   try {
-    if (!(await Store.check(code))) { err.textContent = 'That code didn’t work. Check with the group and try again.'; return; }
+    if (!(await Store.check(code))) { err.textContent = AUTO_CODE ? 'Can’t open the mandal right now. Ask the admin to check the setup.' : 'That code didn’t work. Check with the group and try again.'; return; }
     state.code = code; state.name = name; save();
     const g = $('#gate'); g.classList.add('out'); setTimeout(() => g.classList.add('hidden'), 450);
     await connectLive(); toast(`Aavo, ${name}!`, 'happy');
@@ -684,6 +686,7 @@ $('#intro').innerHTML = `${BLOBS}<div class="im">${dhuvo()}</div>
 if (state.seenIntro) $('#intro').classList.add('hidden', 'out');
 render();
 if (Store.live) {
+  if (AUTO_CODE && state.code && state.code !== AUTO_CODE) { state.code = AUTO_CODE; save(); }
   if (state.code) connectLive(); else if (state.seenIntro) showGate();
   setInterval(() => { if (!document.hidden) refresh(); }, 30000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
