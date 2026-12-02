@@ -1,0 +1,28 @@
+# Free Supabase projects pause after a week with no activity.
+# This pings the database every 3 days so the mandal app never goes to sleep.
+# Needs two repository secrets: SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY
+name: Keep Supabase awake
+
+on:
+  schedule:
+    - cron: "17 3 */3 * *"   # every 3 days at 03:17 UTC
+  workflow_dispatch: {}       # lets you run it by hand from the Actions tab
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping database
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_KEY" ]; then
+            echo "Add SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY as repository secrets first."; exit 1
+          fi
+          AUTH=()
+          case "$SUPABASE_KEY" in eyJ*) AUTH=(-H "Authorization: Bearer $SUPABASE_KEY");; esac  # legacy anon key
+          curl --fail --silent --show-error -X POST "$SUPABASE_URL/rest/v1/rpc/dm_ping" \
+            -H "apikey: $SUPABASE_KEY" "${AUTH[@]}" -H "Content-Type: application/json" -d '{}'
+          echo
+          echo "Mandal is awake."

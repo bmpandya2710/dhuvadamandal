@@ -1,0 +1,11 @@
+{
+  "name": "dhuvada-mandal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Recipes, meal planning and shared shopping lists for the Dhuvada Mandal.",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-config.mjs",
+    "dev": "node scripts/build-config.mjs && npx --yes serve public -l 3000"
+  }
+}
