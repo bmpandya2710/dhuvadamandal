@@ -265,6 +265,7 @@ const VIEWS = {
       </section>
       ${state.recipes.length ? `<section class="sec"><div class="sec-head"><h3>Mandal favourites</h3><button class="link" data-act="tab" data-v="recipes">All recipes</button></div>
         <div class="hscroll">${state.recipes.slice(0, 6).map(rcard).join('')}</div></section>` : ''}
+      <p class="muted" style="text-align:center;font-size:13px;margin:24px 0 8px">Created by bhrugupandaya</p>
     </div>`;
   },
   recipes() {
